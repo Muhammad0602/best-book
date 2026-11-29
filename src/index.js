@@ -9,10 +9,12 @@ import reportWebVitals from './reportWebVitals';
 import store from './redux/store';
 import { startSync } from './lib/sync';
 import { startSettings } from './lib/settingsSync';
+import { startReadingTime } from './lib/readingTime';
 import registerServiceWorker from './serviceWorkerRegistration';
 
 startSettings(store);
 startSync(store);
+startReadingTime(store);
 
 // Hash based routes ("#/Details/2") keep working when the app is hosted in a
 // sub-folder (GitHub Pages) and when it is opened offline from the home screen.

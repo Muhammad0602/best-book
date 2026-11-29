@@ -61,6 +61,35 @@ Array [
   <div
     className="home-body"
   >
+    <section
+      aria-label="Your time"
+      className="time-card"
+    >
+      <div
+        className="time-head"
+      >
+        <h2>
+          Your time
+        </h2>
+      </div>
+      <p
+        className="time-empty"
+      >
+        Open a surah to begin. Time spent reading and listening is counted here; time when you are away from the page is not.
+      </p>
+      <div
+        className="time-foot"
+      >
+        <button
+          aria-expanded={false}
+          className="link-button"
+          onClick={[Function]}
+          type="button"
+        >
+          Set a daily goal
+        </button>
+      </div>
+    </section>
     <div
       className="list-surahs"
     >

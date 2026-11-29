@@ -25,6 +25,9 @@ export const RECITERS = [
   { id: 'raad.kurdi', name: 'Raad Muhammad al-Kurdi', surahAudio: 'https://cdn.mp3quran.net/audio/raad-kurdi/r1/' },
 ];
 
+// Daily goal in minutes; 0: no goal.
+export const GOALS = [0, 5, 10, 15, 20, 30, 45, 60];
+
 export const reciterOf = (id) => RECITERS.find((reciter) => reciter.id === id) || RECITERS[0];
 
 export const defaultSettings = {
@@ -36,6 +39,7 @@ export const defaultSettings = {
   reciter: 'ar.alafasy',
   pageTurn: 'mushaf', // 'mushaf': swipe right for the next page; 'book': swipe left
   lastRead: null, // { surah, ayah }
+  dailyGoal: 0, // minutes a day, 0: none
   updatedAt: '',
 };
 
@@ -66,6 +70,7 @@ export const cleanSettings = (input) => {
   if (out.scale !== undefined && !SCALES.includes(out.scale)) delete out.scale;
   if (out.theme && !['auto', 'light', 'dark'].includes(out.theme)) delete out.theme;
   if (out.pageTurn && !['mushaf', 'book'].includes(out.pageTurn)) delete out.pageTurn;
+  if (out.dailyGoal !== undefined && !GOALS.includes(out.dailyGoal)) delete out.dailyGoal;
   if (out.reciter && !RECITERS.some((reciter) => reciter.id === out.reciter)) delete out.reciter;
   return out;
 };

@@ -4,6 +4,7 @@ import {
 } from '../redux/annotations/annotationsSlice';
 import { userSet, recoverySet } from '../redux/auth/authSlice';
 import { mergeAccountSettings } from './settingsSync';
+import { flushReadingTime } from './readingTime';
 
 /*
   Local-first storage for annotations.
@@ -281,7 +282,7 @@ export const updatePassword = async (password) => {
 };
 
 export const signOut = async () => {
-  await flush();
+  await Promise.all([flush(), flushReadingTime()]);
   persistNow();
   return run(() => supabase.auth.signOut());
 };

@@ -7,6 +7,7 @@ import {
 } from 'react-icons/bi';
 import { setSearch } from '../redux/chapters/chaptersSlice';
 import { isValidAyah, reference } from '../lib/quran';
+import TimeCard from './TimeCard';
 
 // Where the list was scrolled to, so coming back from a surah returns there.
 let savedScroll = 0;
@@ -143,6 +144,7 @@ function Home() {
             </div>
           </Link>
         )}
+        {!term && <TimeCard />}
         {!term && saved.length > 0 && (
           <section className="saved-section" aria-label="Bookmarks and notes">
             <h2>Bookmarks and notes</h2>

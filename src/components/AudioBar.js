@@ -8,6 +8,7 @@ import {
   audioUrl, cacheAvailable, isAudioDownloaded, playableUrl, prefetchAudio, useDownloads,
 } from '../lib/offline';
 import { audioJobKey, cancelDownload, downloadAudio } from '../lib/downloads';
+import { addAyahsListened, setListening } from '../lib/readingTime';
 
 export { audioUrl };
 
@@ -41,6 +42,8 @@ function AudioBar({
   callbacks.current = {
     onToggle, onStep, onEnded, onStop,
   };
+  const ayahsRef = useRef(1);
+  ayahsRef.current = whole ? total : 1;
 
   // One audio element for the whole session with the reader.
   useEffect(() => {
@@ -57,9 +60,18 @@ function AudioBar({
       }, 1500 * retriesRef.current);
       return true;
     };
-    audio.addEventListener('ended', () => callbacks.current.onEnded());
+    // Listening time counts only while the recitation is sounding.
+    ['pause', 'waiting', 'error', 'emptied'].forEach((type) => {
+      audio.addEventListener(type, () => setListening(false));
+    });
+    audio.addEventListener('ended', () => {
+      setListening(false);
+      addAyahsListened(ayahsRef.current);
+      callbacks.current.onEnded();
+    });
     audio.addEventListener('waiting', () => setWaiting(true));
     audio.addEventListener('playing', () => {
+      setListening(true);
       setWaiting(false);
       setFailed(false);
       retriesRef.current = 0;
@@ -84,6 +96,7 @@ function AudioBar({
     window.addEventListener('online', onOnline);
     return () => {
       window.removeEventListener('online', onOnline);
+      setListening(false);
       audio.pause();
       if (audio.src.startsWith('blob:')) URL.revokeObjectURL(audio.src);
       audio.removeAttribute('src');

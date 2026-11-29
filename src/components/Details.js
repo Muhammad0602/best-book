@@ -17,6 +17,7 @@ import fatiha from '../data/quran/1.json';
 import pageMap from '../data/pages.json';
 import { newId } from '../lib/geometry';
 import { readPref, writePref } from '../lib/prefs';
+import { setReadingPage } from '../lib/readingTime';
 import Ayah from './Ayah';
 import DrawingLayer from './DrawingLayer';
 import Toolbar, { HIGHLIGHT_COLORS, PEN_COLORS, PEN_WIDTHS } from './Toolbar';
@@ -136,6 +137,13 @@ function Details() {
   else if (resumeAyah > 1) pageIndex = pageOf(resumeAyah);
   pageIndex = Math.min(Math.max(0, pageIndex || 0), Math.max(0, pages.length - 1));
   const current = pages[pageIndex];
+  const currentPage = loaded && current ? current.page : null;
+
+  // Reading time counts while a page of the surah is in front of the reader.
+  useEffect(() => {
+    setReadingPage(currentPage);
+  }, [currentPage]);
+  useEffect(() => () => setReadingPage(null), []);
 
   const ayahs = useMemo(() => {
     if (!surah) return NONE;

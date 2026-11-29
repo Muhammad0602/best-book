@@ -115,6 +115,7 @@ npm test
 - **Ayah menu** – tap an ayah number to play it, read its tafsir, bookmark it, write a note, copy or share it. Bookmarks and notes are listed on the home page.
 - **Recitation** – listen ayah by ayah with a choice of ten reciters (audio from everyayah.com); the page turns and the current ayah is lit as it plays. The next ayahs are loaded ahead and a dropped connection is retried. Raad Muhammad al-Kurdi is also available, as whole-surah recordings from mp3quran.net (no ayah lighting).
 - **Downloads** – *Aa → Downloads*: download a surah or all surahs of a reciter, any translation and any tafsir, then use them without internet. Only what the reader chooses is downloaded; it is kept in its own cache (`bestbook-downloads`) and can be deleted there.
+- **Your time** – the home page shows how long the reader has spent reading and listening today and over the last 7 days, pages read, ayahs listened to, a streak of days in a row and an optional daily goal. Reading counts only while a surah is on screen and the reader is active (after 2 minutes without a scroll, tap or page turn the clock stops) and never in the background; listening counts only while the recitation is sounding. For signed-in readers the totals of all their devices are added up (`reading_time` table in `supabase/schema.sql`).
 - **Search and go to** – search the Arabic text or the chosen translation, or jump to a surah and ayah, a page (1–604) or a juz.
 - **Settings** – the *Aa* button: night mode, text size, translation, tafsir, reciter and page-turn direction. Signed-in readers find their settings and last place on every device.
 - **Tafsir** – from the ayah menu: Arabic (Ibn Kathir, al-Tabari, al-Qurtubi, al-Baghawi, al-Sa'di, al-Wasit, al-Muyassar) and English (Al-Mukhtasar, Ibn Kathir abridged, Ma'arif al-Qur'an, Al-Jalalayn, Asbab al-Nuzul of al-Wahidi) and Russian (al-Sa'di, translated by Elmir Kuliev). Sources: the quran.com API and the spa5k/tafsir_api collection on GitHub.
@@ -136,7 +137,7 @@ Marks are tied to the text, not to pixels:
 ### Switching on accounts (Supabase)
 
 1. Create a project at [supabase.com](https://supabase.com).
-2. Open **SQL Editor**, paste the contents of [`supabase/schema.sql`](./supabase/schema.sql) and run it. This creates the `annotations` table with Row Level Security, so each reader can only read and change their own rows.
+2. Open **SQL Editor**, paste the contents of [`supabase/schema.sql`](./supabase/schema.sql) and run it. This creates the `annotations` and `reading_time` tables with Row Level Security, so each reader can only read and change their own rows. (After an update of the app, run it again: it only adds what is missing.)
 3. In **Authentication → URL Configuration**, set the Site URL to the address of the deployed app.
 4. Copy the **Project URL** and the **anon / publishable key** (never the `service_role` key) from **Project Settings → API**:
    - for local development, into a `.env.local` file (see [`.env.example`](./.env.example));
