@@ -1399,3 +1399,204 @@
   background-color: var(--heading);
   color: var(--paper);
 }
+
+/* ---------- recite from memory ---------- */
+
+.hero-recite {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: fit-content;
+  margin: 14px auto 0;
+  padding: 9px 18px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 22px;
+  color: white;
+}
+
+.hero-recite svg {
+  font-size: 19px;
+}
+
+.recite-page {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 18px 14px 80px;
+}
+
+.recite-page h1 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  color: var(--heading);
+}
+
+.recite-intro {
+  margin: 0 0 18px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.recite-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  text-align: center;
+}
+
+.recite-button {
+  --level: 0;
+
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 104px;
+  height: 104px;
+  font-size: 15px;
+  font-weight: 700;
+  border: none;
+  border-radius: 50%;
+  background-color: var(--green-700);
+  color: white;
+  box-shadow: 0 0 0 calc(4px + var(--level) * 14px) rgba(24, 182, 103, 0.25);
+  transition: box-shadow 0.08s linear;
+}
+
+.recite-button svg {
+  font-size: 34px;
+}
+
+.recite-button.on {
+  background-color: var(--error);
+}
+
+.recite-button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.recite-status {
+  max-width: 420px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.recite-progress {
+  width: 240px;
+}
+
+.recite-message {
+  max-width: 460px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--warn);
+}
+
+.recite-section {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background-color: var(--paper);
+}
+
+.recite-section h2 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.recite-section h2 small {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.recite-ayah {
+  margin: 0;
+  font-family: 'UthmanicHafs', serif;
+  font-size: calc(26px * var(--scale, 1));
+  line-height: 2.1;
+  text-align: right;
+  color: var(--ink);
+}
+
+.recite-number {
+  margin-right: 4px;
+  color: var(--sign);
+}
+
+.rw.check {
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+  text-decoration: underline wavy var(--gold);
+  text-underline-offset: 6px;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+.rw.left {
+  border-radius: 6px;
+  background-color: rgba(217, 140, 0, 0.18);
+  color: var(--warn);
+}
+
+.rw.hint {
+  color: var(--muted);
+}
+
+.rw.hidden {
+  border-radius: 6px;
+  background-color: var(--line);
+  color: transparent;
+  user-select: none;
+}
+
+.recite-summary .rw.check {
+  cursor: default;
+}
+
+.recite-tools {
+  display: flex;
+  justify-content: center;
+  margin: 6px 0 14px;
+}
+
+.recite-tools .pulse {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.recite-summary {
+  padding: 14px;
+  border: 1px solid var(--gold);
+  border-radius: 14px;
+  background-color: var(--soft);
+}
+
+.recite-summary h2 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: var(--heading);
+}
+
+.recite-summary p {
+  margin: 6px 0;
+  font-size: 14px;
+}
+
+.recite-summary .rw {
+  padding: 1px 6px;
+  font-weight: 600;
+}

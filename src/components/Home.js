@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
 import { CgSearch } from 'react-icons/cg';
 import {
-  BiBookmark, BiChevronRight, BiNote, BiSearch, BiX,
+  BiBookmark, BiChevronRight, BiMicrophone, BiNote, BiSearch, BiX,
 } from 'react-icons/bi';
 import { setSearch } from '../redux/chapters/chaptersSlice';
 import { isValidAyah, reference } from '../lib/quran';
@@ -110,6 +110,10 @@ function Home() {
           )}
         </form>
         <Link to="/search" className="hero-link">Go to a page, juz or ayah · search the Quran</Link>
+        <Link to="/recite" className="hero-recite">
+          <BiMicrophone aria-hidden="true" />
+          Recite from memory
+        </Link>
       </div>
       <div className="home-body">
         {term && (
