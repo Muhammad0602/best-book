@@ -25,6 +25,7 @@ import { HighlightSheet, MarksSheet } from './Sheets';
 import TafsirPanel from './TafsirPanel';
 import AyahMenu from './AyahMenu';
 import AudioBar from './AudioBar';
+import MemoriseOptions from './MemoriseOptions';
 
 const NONE = [];
 const [BISMILLAH] = fatiha;
@@ -86,7 +87,7 @@ function Details() {
   const items = useSelector((store) => store.annotations.items);
   const settings = useSelector((store) => store.settings);
   const {
-    scale, showTranslation, translation: edition, pageTurn, reciter,
+    scale, showTranslation, translation: edition, pageTurn, reciter, repeatAyah, speed,
   } = settings;
   const surah = surahs[id];
   const info = chapters[id - 1];
@@ -106,7 +107,11 @@ function Details() {
   const [menuAyah, setMenuAyah] = useState(null);
   const [tafsirAyah, setTafsirAyah] = useState(null);
   const [turn, setTurn] = useState('');
-  const [audio, setAudio] = useState(null); // { ayah, playing }
+  // `round`: how many times this ayah has started; `take` changes on every
+  // (re)start, so the same ayah can be played again.
+  const [audio, setAudio] = useState(null); // { ayah, playing, round, take }
+  const [loop, setLoop] = useState(null); // { from, to, times (0: no end), lap }
+  const [memoOpen, setMemoOpen] = useState(false);
   const [toast, setToast] = useState('');
   const [barHidden, setBarHidden] = useState(false);
   const loaded = Boolean(surah);
@@ -169,6 +174,8 @@ function Details() {
     setMenuAyah(null);
     setSheet(null);
     setAudio(null);
+    setLoop(null);
+    setMemoOpen(false);
     setTurn('');
     window.scrollTo(0, 0);
   }, [dispatch, id]);
@@ -527,11 +534,14 @@ function Details() {
 
   const playFrom = (ayah) => {
     setMenuAyah(null);
+    const start = (number) => setAudio((previous) => ({
+      ayah: number, playing: true, round: 1, take: (previous ? previous.take : 0) + 1,
+    }));
     if (wholeSurah) {
-      setAudio({ ayah: 1, playing: true });
+      start(1);
       return;
     }
-    setAudio({ ayah, playing: true });
+    start(ayah);
     const index = pageOf(ayah);
     if (index !== pageIndex) showPage(index, index > pageIndex ? 1 : -1, true);
   };
@@ -544,12 +554,52 @@ function Details() {
 
   const onAudioEnded = () => {
     if (!audio) return;
+    // The same ayah again, as many times as chosen.
+    if (audio.round < repeatAyah) {
+      setAudio({
+        ...audio, playing: true, round: audio.round + 1, take: audio.take + 1,
+      });
+      return;
+    }
+    // A range played again and again.
+    if (loop && !wholeSurah && audio.ayah >= loop.from && audio.ayah <= loop.to) {
+      if (audio.ayah < loop.to) {
+        playFrom(audio.ayah + 1);
+        return;
+      }
+      const lap = loop.lap + 1;
+      if (!loop.times || lap < loop.times) {
+        setLoop({ ...loop, lap });
+        playFrom(loop.from);
+        return;
+      }
+      setLoop({ ...loop, lap: 0 });
+      setAudio({ ...audio, playing: false });
+      return;
+    }
     if (wholeSurah || audio.ayah >= total) {
       setAudio({ ayah: audio.ayah, playing: false });
       return;
     }
     playFrom(audio.ayah + 1);
   };
+
+  const changeLoop = (next) => {
+    setLoop(next);
+    if (next && audio && (audio.ayah < next.from || audio.ayah > next.to)) playFrom(next.from);
+  };
+
+  // What the audio bar says under the title while memorising.
+  let audioDetail = '';
+  if (audio) {
+    const parts = [];
+    if (repeatAyah > 1) parts.push(`${wholeSurah ? 'Time' : 'Repeat'} ${audio.round} of ${repeatAyah}`);
+    if (loop && !wholeSurah) {
+      parts.push(`Ayahs ${loop.from}–${loop.to}, round ${loop.lap + 1}${loop.times ? ` of ${loop.times}` : ''}`);
+    }
+    if (speed !== 1) parts.push(`${speed}×`);
+    audioDetail = parts.join(' · ');
+  }
 
   // Keep the ayah being recited in view.
   const playingAyah = audio && !wholeSurah ? audio.ayah : 0;
@@ -869,6 +919,7 @@ function Details() {
           bookmarked={Boolean(saved[menuAyah] && saved[menuAyah].bookmark)}
           note={saved[menuAyah] && saved[menuAyah].note ? saved[menuAyah].note.data.text : ''}
           onPlay={() => playFrom(menuAyah)}
+          onMemorise={() => { setMemoOpen(true); playFrom(menuAyah); }}
           onTafsir={() => { setTafsirAyah(menuAyah); setMenuAyah(null); }}
           onBookmark={() => toggleBookmark(menuAyah)}
           onSaveNote={(text) => saveNote(menuAyah, text)}
@@ -918,11 +969,34 @@ function Details() {
               total={total}
               playing={audio.playing}
               reciter={reciter}
+              take={audio.take}
+              speed={speed}
+              detail={audioDetail}
+              memorising={memoOpen}
+              memoActive={repeatAyah > 1 || Boolean(loop) || speed !== 1}
+              onMemorise={() => setMemoOpen(!memoOpen)}
               onToggle={(playing) => setAudio({ ...audio, playing })}
               onStep={stepAudio}
               onEnded={onAudioEnded}
-              onStop={() => setAudio(null)}
-            />
+              onStop={() => { setAudio(null); setMemoOpen(false); }}
+            >
+              {memoOpen && (
+                <MemoriseOptions
+                  total={total}
+                  ayah={audio.ayah}
+                  whole={wholeSurah}
+                  repeat={repeatAyah}
+                  speed={speed}
+                  loop={loop}
+                  onRepeat={(times) => {
+                    dispatch(setSetting('repeatAyah', times));
+                    if (audio.round > times) setAudio({ ...audio, round: times });
+                  }}
+                  onSpeed={(value) => dispatch(setSetting('speed', value))}
+                  onLoop={changeLoop}
+                />
+              )}
+            </AudioBar>
           ) : null}
         />
       )}

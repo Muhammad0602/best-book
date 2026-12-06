@@ -579,6 +579,96 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.15);
 }
 
+/* Memorising: repeat, loop and speed, under the audio controls */
+.memorise {
+  max-width: 640px;
+  margin: 0 auto 6px;
+  padding: 0 6px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  font-size: 13px;
+  text-align: left;
+}
+
+.memo-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 4px 0;
+}
+
+.memo-label {
+  flex: 0 0 112px;
+  opacity: 0.8;
+}
+
+.memo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.toolbar .memo-chip {
+  min-width: 40px;
+  height: 32px;
+  padding: 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 16px;
+}
+
+.toolbar .memo-chip.on {
+  border-color: white;
+  background-color: white;
+  color: rgb(18, 24, 21);
+}
+
+.memo-range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding-left: 122px;
+}
+
+.memo-range label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.memo-range select {
+  height: 32px;
+  padding: 0 6px;
+  font-family: inherit;
+  font-size: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  background-color: rgb(18, 24, 21);
+  color: white;
+}
+
+@media (max-width: 480px) {
+  .memo-label {
+    flex-basis: 100%;
+  }
+
+  .memo-range {
+    padding-left: 0;
+  }
+}
+
+.audio-detail {
+  max-width: 640px;
+  margin: -2px auto 6px;
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  color: rgb(120, 220, 150);
+}
+
 .audio-info {
   flex: 1 1 auto;
   min-width: 0;
@@ -902,6 +992,14 @@
 .menu-grid button svg {
   font-size: 24px;
   color: var(--sign);
+}
+
+.menu-grid .menu-wide {
+  grid-column: 1 / -1;
+  min-height: 52px;
+  flex-direction: row;
+  justify-content: center;
+  gap: 8px;
 }
 
 .menu-grid button.on {

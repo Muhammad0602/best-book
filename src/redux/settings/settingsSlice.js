@@ -28,6 +28,10 @@ export const RECITERS = [
 // Daily goal in minutes; 0: no goal.
 export const GOALS = [0, 5, 10, 15, 20, 30, 45, 60];
 
+// Memorising: how many times each ayah is played, and the playback speed.
+export const REPEATS = [1, 2, 3, 5, 10, 20];
+export const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5];
+
 export const reciterOf = (id) => RECITERS.find((reciter) => reciter.id === id) || RECITERS[0];
 
 export const defaultSettings = {
@@ -40,6 +44,8 @@ export const defaultSettings = {
   pageTurn: 'mushaf', // 'mushaf': swipe right for the next page; 'book': swipe left
   lastRead: null, // { surah, ayah }
   dailyGoal: 0, // minutes a day, 0: none
+  repeatAyah: 1, // times each ayah is played
+  speed: 1, // playback speed
   updatedAt: '',
 };
 
@@ -71,6 +77,8 @@ export const cleanSettings = (input) => {
   if (out.theme && !['auto', 'light', 'dark'].includes(out.theme)) delete out.theme;
   if (out.pageTurn && !['mushaf', 'book'].includes(out.pageTurn)) delete out.pageTurn;
   if (out.dailyGoal !== undefined && !GOALS.includes(out.dailyGoal)) delete out.dailyGoal;
+  if (out.repeatAyah !== undefined && !REPEATS.includes(out.repeatAyah)) delete out.repeatAyah;
+  if (out.speed !== undefined && !SPEEDS.includes(out.speed)) delete out.speed;
   if (out.reciter && !RECITERS.some((reciter) => reciter.id === out.reciter)) delete out.reciter;
   return out;
 };

@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import {
-  BiBookContent, BiBookmark, BiCopy, BiNote, BiPlay, BiShareAlt, BiTrash,
+  BiBookContent, BiBookmark, BiCopy, BiNote, BiPlay, BiRepeat, BiShareAlt, BiTrash,
 } from 'react-icons/bi';
 import { BsBookmarkFill } from 'react-icons/bs';
 import Panel from './Panel';
 
 // Everything that can be done with one ayah, opened by tapping its number.
 function AyahMenu({
-  title, text, translation, bookmarked, note, onPlay, onTafsir, onBookmark, onSaveNote,
+  title, text, translation, bookmarked, note, onPlay, onMemorise, onTafsir, onBookmark, onSaveNote,
   onCopy, onShare, onClose,
 }) {
   const [editing, setEditing] = useState(false);
@@ -45,6 +45,10 @@ function AyahMenu({
             <button type="button" onClick={onShare}>
               <BiShareAlt aria-hidden="true" />
               <span>Share</span>
+            </button>
+            <button type="button" className="menu-wide" onClick={onMemorise}>
+              <BiRepeat aria-hidden="true" />
+              <span>Memorise from here: repeat, loop, speed</span>
             </button>
           </div>
         )}
@@ -113,6 +117,7 @@ AyahMenu.propTypes = {
   bookmarked: PropTypes.bool.isRequired,
   note: PropTypes.string,
   onPlay: PropTypes.func.isRequired,
+  onMemorise: PropTypes.func.isRequired,
   onTafsir: PropTypes.func.isRequired,
   onBookmark: PropTypes.func.isRequired,
   onSaveNote: PropTypes.func.isRequired,

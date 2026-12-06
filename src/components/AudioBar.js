@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import {
-  BiCheck, BiDownload, BiPause, BiPlay, BiSkipNext, BiSkipPrevious, BiX,
+  BiCheck, BiDownload, BiPause, BiPlay, BiRepeat, BiSkipNext, BiSkipPrevious, BiX,
 } from 'react-icons/bi';
 import { reciterOf } from '../redux/settings/settingsSlice';
 import {
@@ -22,7 +22,8 @@ const RETRIES = 4;
 // from the device; otherwise the next ayahs are loaded ahead, and a dropped
 // connection is retried, so a weak signal does not stop the recitation.
 function AudioBar({
-  surah, surahName, ayah, total, playing, reciter, onToggle, onStep, onEnded, onStop,
+  surah, surahName, ayah, total, playing, reciter, take, speed, detail, memorising, memoActive,
+  onMemorise, onToggle, onStep, onEnded, onStop, children,
 }) {
   const audioRef = useRef(null);
   const srcRef = useRef('');
@@ -30,6 +31,8 @@ function AudioBar({
   const resumeRef = useRef(0);
   const playingRef = useRef(playing);
   playingRef.current = playing;
+  const speedRef = useRef(speed);
+  speedRef.current = speed;
   const [failed, setFailed] = useState(false);
   const [waiting, setWaiting] = useState(false);
   const { name: reciterName, surahAudio } = reciterOf(reciter);
@@ -120,6 +123,8 @@ function AudioBar({
       // A retry goes back to the network address.
       srcRef.current = url;
       audio.src = src;
+      audio.defaultPlaybackRate = speedRef.current;
+      audio.playbackRate = speedRef.current;
       if (playingRef.current) audio.play().catch(() => {});
     });
     if (!whole) {
@@ -128,8 +133,15 @@ function AudioBar({
       }
     }
     return () => { current = false; };
+    // `take` changes when the same ayah is played again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [surah, ayah, reciter, total]);
+  }, [surah, ayah, reciter, total, take]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    audio.defaultPlaybackRate = speed;
+    audio.playbackRate = speed;
+  }, [speed]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -204,29 +216,42 @@ function AudioBar({
   }
 
   return (
-    <div className="audio-bar" role="region" aria-label="Recitation">
-      <div className="audio-info">
-        <strong>{title}</strong>
-        <span className={failed || (job && job.error) ? 'audio-error' : ''}>{status}</span>
+    <div className="audio-wrap">
+      <div className="audio-bar" role="region" aria-label="Recitation">
+        <div className="audio-info">
+          <strong>{title}</strong>
+          <span className={failed || (job && job.error) ? 'audio-error' : ''}>{status}</span>
+        </div>
+        {download}
+        <button type="button" className="tool" aria-label="Previous ayah" disabled={whole || ayah <= 1} onClick={() => onStep(-1)}>
+          <BiSkipPrevious aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className="tool play-button"
+          aria-label={playing ? 'Pause' : 'Play'}
+          onClick={() => onToggle(!playing)}
+        >
+          {playing ? <BiPause aria-hidden="true" /> : <BiPlay aria-hidden="true" />}
+        </button>
+        <button type="button" className="tool" aria-label="Next ayah" disabled={whole || ayah >= total} onClick={() => onStep(1)}>
+          <BiSkipNext aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className={`tool${memorising || memoActive ? ' on' : ''}`}
+          aria-label="Memorising: repeat, loop and speed"
+          aria-expanded={memorising}
+          onClick={onMemorise}
+        >
+          <BiRepeat aria-hidden="true" />
+        </button>
+        <button type="button" className="tool" aria-label="Stop the recitation" onClick={onStop}>
+          <BiX aria-hidden="true" />
+        </button>
       </div>
-      {download}
-      <button type="button" className="tool" aria-label="Previous ayah" disabled={whole || ayah <= 1} onClick={() => onStep(-1)}>
-        <BiSkipPrevious aria-hidden="true" />
-      </button>
-      <button
-        type="button"
-        className="tool play-button"
-        aria-label={playing ? 'Pause' : 'Play'}
-        onClick={() => onToggle(!playing)}
-      >
-        {playing ? <BiPause aria-hidden="true" /> : <BiPlay aria-hidden="true" />}
-      </button>
-      <button type="button" className="tool" aria-label="Next ayah" disabled={whole || ayah >= total} onClick={() => onStep(1)}>
-        <BiSkipNext aria-hidden="true" />
-      </button>
-      <button type="button" className="tool" aria-label="Stop the recitation" onClick={onStop}>
-        <BiX aria-hidden="true" />
-      </button>
+      {detail && <p className="audio-detail" aria-live="polite">{detail}</p>}
+      {children}
     </div>
   );
 }
@@ -242,6 +267,23 @@ AudioBar.propTypes = {
   onStep: PropTypes.func.isRequired,
   onEnded: PropTypes.func.isRequired,
   onStop: PropTypes.func.isRequired,
+  take: PropTypes.number,
+  speed: PropTypes.number,
+  detail: PropTypes.string,
+  memorising: PropTypes.bool,
+  memoActive: PropTypes.bool,
+  onMemorise: PropTypes.func,
+  children: PropTypes.node,
+};
+
+AudioBar.defaultProps = {
+  take: 0,
+  speed: 1,
+  detail: '',
+  memorising: false,
+  memoActive: false,
+  onMemorise: () => {},
+  children: null,
 };
 
 export default AudioBar;
