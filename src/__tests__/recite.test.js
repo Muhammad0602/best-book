@@ -106,6 +106,18 @@ describe('finding the place in a real recitation', () => {
     expect(placeOf(recitation.sections[0].start).startsWith('67:3')).toBe(true);
   });
 
+  it('shows the recitation from where it began, even when found late', () => {
+    const recitation = createRecitation(index);
+    const yasin = surahs[35].join(' ').split(' ');
+    // Ya-Sin from ayah 1; the first 30 words mostly misheard.
+    const heard = yasin.slice(0, 60).map((word, k) => (k < 30 && k % 4 !== 0 ? 'ممم' : word));
+    pieces(heard, 8).forEach((piece) => recitation.feed(piece));
+    expect(recitation.isSearching()).toBe(false);
+    const start = index.words[recitation.sections[0].start];
+    expect(start.surah).toBe(36);
+    expect(start.ayah).toBeLessThanOrEqual(2);
+  });
+
   it('finds the place when many words are misheard', () => {
     const recitation = createRecitation(index);
     // Every third word heard wrong.

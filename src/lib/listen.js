@@ -163,7 +163,16 @@ export const createResampler = (inRate, out) => {
 };
 
 // What the microphone is doing, for the "What it heard" view.
-export const micInfo = { rate: 0, state: '' };
+export const micInfo = {
+  rate: 0, state: '', level: 0, loudest: 0, noise: 0, pieces: 0, blocks: 0,
+};
+
+// Speech is told from the room's own background noise, not a fixed level:
+// iPhones give a much quieter signal when voice processing is off.
+const FLOOR = 0.0008; // the quietest level ever counted as speech
+const TARGET = 0.08; // pieces are made this loud (RMS of the voiced part)
+const MAX_GAIN = 40;
+const loudnessShown = (level) => Math.min(1, Math.sqrt(level) * 4);
 
 // The pieces of one listening session, in order. Call it straight from the
 // tap on the button: iPhones only let sound start from a tap.
@@ -191,7 +200,16 @@ export const startListening = async ({ onPiece, onLevel }) => {
   const processor = context.createScriptProcessor(4096, 1, 1);
   micInfo.rate = context.sampleRate;
   micInfo.state = context.state;
-  const onState = () => { micInfo.state = context.state; };
+  micInfo.pieces = 0;
+  micInfo.blocks = 0;
+  micInfo.loudest = 0;
+  // A phone call or another app can pause the sound: start it again.
+  const onState = () => {
+    micInfo.state = context.state;
+    if (context.state === 'suspended' || context.state === 'interrupted') {
+      context.resume().catch(() => {});
+    }
+  };
   context.addEventListener('statechange', onState);
 
   let frame = [];
@@ -200,17 +218,30 @@ export const startListening = async ({ onPiece, onLevel }) => {
   let preRoll = [];
   let speaking = false;
   let quiet = 0;
-  let noise = 0.004;
+  let noise = 0.001;
+  let recent = []; // levels of the last 3 seconds, for the log
 
   const finish = (upTo) => {
     const frames = piece.slice(0, upTo);
     const levels = loudness.slice(0, upTo);
     piece = piece.slice(upTo);
     loudness = loudness.slice(upTo);
-    const voiced = levels.filter((level) => level > noise * 3).length;
-    if (voiced * FRAME < RATE * 0.4) return;
+    const threshold = Math.max(FLOOR, noise * 3);
+    const voicedLevels = levels.filter((level) => level > threshold);
+    if (voicedLevels.length * FRAME < RATE * 0.4) return;
     const audio = new Float32Array(frames.length * FRAME);
     frames.forEach((part, k) => audio.set(part, k * FRAME));
+    // Quiet recordings are made louder, the same for the whole piece.
+    const voicedRms = Math.sqrt(
+      voicedLevels.reduce((sum, level) => sum + level * level, 0) / voicedLevels.length,
+    );
+    const gain = Math.min(MAX_GAIN, Math.max(1, TARGET / voicedRms));
+    if (gain > 1.05) {
+      for (let k = 0; k < audio.length; k += 1) {
+        audio[k] = Math.max(-1, Math.min(1, audio[k] * gain));
+      }
+    }
+    micInfo.pieces += 1;
     onPiece(audio);
   };
 
@@ -220,8 +251,13 @@ export const startListening = async ({ onPiece, onLevel }) => {
     const level = Math.sqrt(sum / samples.length);
     // The noise floor follows quiet stretches slowly.
     if (!speaking) noise = noise * 0.98 + Math.min(level, 0.05) * 0.02;
-    const loud = level > Math.max(0.008, noise * 3);
-    if (onLevel) onLevel(Math.min(1, level * 12));
+    const loud = level > Math.max(FLOOR, noise * 3);
+    recent.push(level);
+    if (recent.length > 100) recent = recent.slice(-100);
+    micInfo.level = level;
+    micInfo.noise = noise;
+    micInfo.loudest = Math.max(...recent);
+    if (onLevel) onLevel(loudnessShown(level));
     if (!speaking) {
       preRoll.push(samples);
       if (preRoll.length > Math.round((PRE_ROLL * RATE) / FRAME)) preRoll.shift();
@@ -263,6 +299,7 @@ export const startListening = async ({ onPiece, onLevel }) => {
   const resample = createResampler(context.sampleRate, push);
   processor.onaudioprocess = (event) => {
     // A copy: the browser reuses the block.
+    micInfo.blocks += 1;
     resample(Float32Array.from(event.inputBuffer.getChannelData(0)));
   };
   source.connect(processor);

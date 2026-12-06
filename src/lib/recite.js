@@ -336,20 +336,29 @@ export const createRecitation = (index) => {
     return changed;
   };
 
-  const startAt = (position, keys, texts, basmala) => {
+  // `slack`: the place is only roughly known (found from words heard later):
+  // the text is matched from up to this many words either way, and the
+  // section begins at the first word that was really said.
+  const startAt = (position, keys, texts, basmala, slack = 0) => {
     let start = position;
     // Al-Fatiha begins with the basmala as its first ayah.
     if (basmala && index.words[start].surah === 1 && index.words[start].ayah === 2) start = 0;
-    sections.push({ start, end: start });
     searching = false;
     pending = [];
     pendingText = [];
     dropped = 0;
     guess = null;
     // After a basmala said at the start of Al-Fatiha, carry on from 1:2.
-    const from = start === 0 && basmala ? 4 : start;
-    const result = align(keys, keysOf(index, from, keys.length + AHEAD), 0);
+    const from = Math.max(0, (start === 0 && basmala ? 4 : start) - slack);
+    const result = align(keys, keysOf(index, from, keys.length + AHEAD + slack * 2), slack * 2);
+    if (slack) {
+      const first = result.words.findIndex((word) => word && word.status === 'ok');
+      if (first >= 0) start = from + first;
+    }
+    sections.push({ start, end: start });
     apply(from, result, texts, from);
+    // Text before the first word said is not part of this recitation.
+    for (let g = from; g < start; g += 1) status.delete(g);
     if (start === 0 && basmala) {
       // The basmala was said: count it.
       for (let g = 0; g < 4; g += 1) status.set(g, { status: 'ok' });
@@ -387,7 +396,12 @@ export const createRecitation = (index) => {
           const confident = found.matched >= part.length * 0.5
             && (found.sure || part.length >= 20);
           if (confident || (agrees && found.matched >= 3)) {
-            startAt(found.position, rest.slice(at), restText.slice(at), basmala && at === 0);
+            if (at === 0) {
+              startAt(found.position, rest, restText, basmala);
+            } else {
+              // Found from later words: the earlier ones may be the start.
+              startAt(Math.max(0, found.position - at), rest, restText, false, Math.min(at, 30));
+            }
             return { changed: true, located: true };
           }
           guesses.push(zero);

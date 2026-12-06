@@ -434,8 +434,13 @@ function Recite() {
           <summary>What it heard (test version)</summary>
           <p className="setting-hint">
             {`Listener: ${recogniser.engine || '—'} · microphone: ${micInfo.rate ? `${micInfo.rate} Hz, ${micInfo.state}` : 'not started'}`}
-            {listening && ` · loudness ${Math.round(level * 100)}%`}
+            {` · pieces made: ${micInfo.pieces}`}
           </p>
+          {listening && (
+            <p className="setting-hint">
+              {`Sound level now ${micInfo.level.toFixed(4)} · loudest in 3 s ${micInfo.loudest.toFixed(4)} · background ${micInfo.noise.toFixed(4)} · blocks ${micInfo.blocks}`}
+            </p>
+          )}
           {log.length === 0 && <p className="setting-hint">Nothing heard yet.</p>}
           <ol>
             {log.map((entry) => (
