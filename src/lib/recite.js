@@ -225,7 +225,7 @@ export const stripOpenings = (heard) => {
   Where the heard words come from. Resolves to { position, score, sure }
   or null; `sure` is false while another place fits just as well.
 */
-export const locate = (index, heard) => {
+export const locate = (index, heard, share = 0.5) => {
   if (heard.length < 2) return null;
   const votes = new Map();
   const vote = (start) => {
@@ -262,7 +262,7 @@ export const locate = (index, heard) => {
       second = found;
     }
   });
-  if (!best || best.matched < Math.min(3, heard.length) || best.matched < heard.length * 0.5) {
+  if (!best || best.matched < Math.min(3, heard.length) || best.matched < heard.length * share) {
     return null;
   }
   // Another place with the same words (a refrain): not sure yet.
@@ -306,6 +306,11 @@ export const createRecitation = (index) => {
   let pendingText = [];
   let searching = true;
   let unclear = 0;
+  // While searching: words heard so far that were let go (only the latest
+  // are kept), and the last guess of where word 0 of the recitation was.
+  let dropped = 0;
+  let guess = null;
+  const NEAR = 6; // words: two guesses this close agree
 
   const current = () => sections[sections.length - 1];
 
@@ -339,6 +344,8 @@ export const createRecitation = (index) => {
     searching = false;
     pending = [];
     pendingText = [];
+    dropped = 0;
+    guess = null;
     // After a basmala said at the start of Al-Fatiha, carry on from 1:2.
     const from = start === 0 && basmala ? 4 : start;
     const result = align(keys, keysOf(index, from, keys.length + AHEAD), 0);
@@ -360,14 +367,35 @@ export const createRecitation = (index) => {
       pendingText.push(...texts);
       const { rest, basmala } = stripOpenings(pending);
       const restText = pendingText.slice(pending.length - rest.length);
-      if (rest.length >= 3) {
-        const found = locate(index, rest.slice(0, 25));
-        if (found && (found.sure || rest.length >= 20)) {
-          startAt(found.position, rest, restText, basmala);
-          return { changed: true, located: true };
+      const opening = pending.length - rest.length;
+      // The first words, and the latest ones: a few misheard words at the
+      // start must not hide the place for good.
+      const windows = rest.length > 25 ? [0, rest.length - 25] : [0];
+      if (rest.length > 12 && rest.length <= 25) windows.push(rest.length - 12);
+      const guesses = [];
+      for (let w = 0; w < windows.length && rest.length >= 3; w += 1) {
+        const at = windows[w];
+        const part = rest.slice(at, at + 25);
+        const found = locate(index, part, 0.35);
+        if (found) {
+          // Where word 0 of all that was heard would be, by this guess.
+          const zero = found.position - (dropped + opening + at);
+          // Two guesses agree (now and before, or two parts heard now).
+          const agrees = [guess, ...guesses].some(
+            (other) => other !== null && Math.abs(zero - other) <= NEAR,
+          );
+          const confident = found.matched >= part.length * 0.5
+            && (found.sure || part.length >= 20);
+          if (confident || (agrees && found.matched >= 3)) {
+            startAt(found.position, rest.slice(at), restText.slice(at), basmala && at === 0);
+            return { changed: true, located: true };
+          }
+          guesses.push(zero);
         }
       }
+      if (guesses.length) guess = guesses[guesses.length - 1];
       if (pending.length > 50) {
+        dropped += pending.length - 30;
         pending = pending.slice(-30);
         pendingText = pendingText.slice(-30);
       }

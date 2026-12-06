@@ -10,7 +10,7 @@ import {
 import { splitWords } from '../lib/geometry';
 import { buildIndex, createRecitation, shownStatus } from '../lib/recite';
 import {
-  loadRecogniser, onRecogniser, startListening, transcribe,
+  loadRecogniser, micInfo, onRecogniser, startListening, transcribe,
 } from '../lib/listen';
 
 let indexPromise = null;
@@ -28,6 +28,18 @@ const loadIndex = () => {
 
 const MB = 1048576;
 const STUCK = 6000; // ms without progress before a hint is offered
+const LOG_SIZE = 40;
+
+// What happened to a piece, in a few words, for the "What it heard" view.
+const outcomeOf = (result, error) => {
+  if (error) return `error: ${error}`;
+  if (result.located) return 'found the place';
+  if (result.moved) return 'moved to another place';
+  if (result.searching) return 'still finding the place';
+  if (result.unclear) return 'did not fit';
+  if (result.changed) return 'followed';
+  return 'nothing heard';
+};
 const LONGEST = 25; // seconds of recitation sent to the listener at once
 
 // The words of one ayah as they stand in this recitation.
@@ -108,6 +120,7 @@ function Recite() {
   const [revealed, setRevealed] = useState(() => new Set());
   const [lastProgress, setLastProgress] = useState(Date.now());
   const [now, setNow] = useState(Date.now());
+  const [log, setLog] = useState([]);
   const recitationRef = useRef(null);
   const stopRef = useRef(null);
   const piecesRef = useRef([]);
@@ -156,12 +169,18 @@ function Recite() {
         audio.set(piece, at);
         at += piece.length;
       });
-      const { text } = await transcribe(audio);
+      const { text, ms, error } = await transcribe(audio);
       const result = recitationRef.current ? recitationRef.current.feed(text) : {};
-      if (process.env.NODE_ENV === 'development') {
-        window.reciteLog = [...(window.reciteLog || []), { seconds: length / 16000, text, result }];
-      }
-      if (result.changed) {
+      setLog((list) => [...list, {
+        id: Date.now() + Math.random(),
+        seconds: length / 16000,
+        ms,
+        text,
+        outcome: outcomeOf(result, error),
+      }].slice(-LOG_SIZE));
+      if (error) {
+        setMessage(`The listener had a problem: ${error}`);
+      } else if (result.changed) {
         setLastProgress(Date.now());
         setMessage('');
       } else if (result.searching) {
@@ -205,6 +224,7 @@ function Recite() {
     recitationRef.current = createRecitation(data.index);
     piecesRef.current = [];
     carryRef.current = null;
+    setLog([]);
     setRevealed(new Set());
     setMessage('');
     refresh();
@@ -216,7 +236,10 @@ function Recite() {
         navigator.wakeLock.request('screen').then((lock) => { wakeRef.current = lock; }).catch(() => {});
       }
     } catch (error) {
-      setMessage('The app needs the microphone to follow your recitation. Allow it in your browser and try again.');
+      const denied = error && (error.name === 'NotAllowedError' || error.name === 'SecurityError');
+      setMessage(denied
+        ? 'The app needs the microphone to follow your recitation. Allow it in your browser and try again.'
+        : `The microphone could not start: ${error && error.message ? error.message : error}`);
     }
   };
 
@@ -404,6 +427,27 @@ function Recite() {
             been right. Tap it to see what was heard.
           </p>
         </section>
+      )}
+
+      {recitation && (
+        <details className="recite-log">
+          <summary>What it heard (test version)</summary>
+          <p className="setting-hint">
+            {`Listener: ${recogniser.engine || '—'} · microphone: ${micInfo.rate ? `${micInfo.rate} Hz, ${micInfo.state}` : 'not started'}`}
+            {listening && ` · loudness ${Math.round(level * 100)}%`}
+          </p>
+          {log.length === 0 && <p className="setting-hint">Nothing heard yet.</p>}
+          <ol>
+            {log.map((entry) => (
+              <li key={entry.id}>
+                <span className="log-meta">
+                  {`${entry.seconds.toFixed(1)} s of sound · ${entry.ms ? `${(entry.ms / 1000).toFixed(1)} s to recognise` : '—'} · ${entry.outcome}`}
+                </span>
+                <span className="log-text" lang="ar" dir="rtl">{entry.text || '(no words)'}</span>
+              </li>
+            ))}
+          </ol>
+        </details>
       )}
 
       {recitation && !listening && !busy && summary && summary.words === 0 && !loadingModel && (

@@ -88,3 +88,31 @@ describe('words run together', () => {
     expect(statusOf(recitation, 67, 4).every((s) => s === 'ok')).toBe(true);
   });
 });
+
+describe('finding the place in a real recitation', () => {
+  const mulk = surahs[66].join(' ').split(' ');
+  const pieces = (words, size) => Array.from(
+    { length: Math.ceil(words.length / size) },
+    (_, k) => words.slice(k * size, (k + 1) * size).join(' '),
+  );
+
+  it('is not put off by misheard words at the start', () => {
+    const recitation = createRecitation(index);
+    // Noise or a cough heard as words, then Al-Mulk from ayah 3.
+    recitation.feed('ممم اه بلا بلا هممم اووه شش ححح ممم اه بلا بلا هممم اووه شش');
+    const from = surahs[66].slice(0, 2).join(' ').split(' ').length;
+    pieces(mulk.slice(from, from + 40), 8).forEach((piece) => recitation.feed(piece));
+    expect(recitation.isSearching()).toBe(false);
+    expect(placeOf(recitation.sections[0].start).startsWith('67:3')).toBe(true);
+  });
+
+  it('finds the place when many words are misheard', () => {
+    const recitation = createRecitation(index);
+    // Every third word heard wrong.
+    const noisy = mulk.slice(30, 90).map((word, k) => (k % 3 === 2 ? 'ممم' : word));
+    pieces(noisy, 8).forEach((piece) => recitation.feed(piece));
+    expect(recitation.isSearching()).toBe(false);
+    const start = index.words[recitation.sections[0].start];
+    expect(start.surah).toBe(67);
+  });
+});

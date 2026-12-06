@@ -20,13 +20,24 @@ let pendingId = 0;
 const waiting = new Map();
 let lastProgress = { loaded: 0, total: 0 };
 let lastError = '';
+let engine = '';
 
 const emit = () => workerListeners.forEach((listener) => listener({
-  state: workerState, progress: lastProgress, error: lastError,
+  state: workerState, progress: lastProgress, error: lastError, engine,
 }));
 
+// iPhone, iPad and Safari: WebGPU there is new and has failed silently while
+// recognising, so the CPU is used.
+const appleWebKit = () => {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  if (/iPad|iPhone|iPod/.test(ua)) return true;
+  if (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) return true;
+  return /^((?!chrome|chromium|crios|fxios|edg|android).)*safari/i.test(ua);
+};
+
 // Some phones have no WebGPU, or it fails: then everything runs on the CPU.
-const gpuOptions = () => (typeof navigator !== 'undefined' && navigator.gpu
+const gpuOptions = () => (typeof navigator !== 'undefined' && navigator.gpu && !appleWebKit()
   ? {
     device: { encoder_model: 'webgpu', decoder_model_merged: 'wasm' },
     dtype: { encoder_model: 'fp32', decoder_model_merged: 'q8' },
@@ -34,6 +45,7 @@ const gpuOptions = () => (typeof navigator !== 'undefined' && navigator.gpu
   : {});
 
 const startWorker = (options) => {
+  engine = options.device ? 'WebGPU' : 'CPU';
   worker = new Worker(`${process.env.PUBLIC_URL}/recite-worker.js`, { type: 'module' });
   worker.onmessage = ({ data }) => {
     if (data.type === 'progress') {
@@ -57,6 +69,17 @@ const startWorker = (options) => {
     } else if (data.type === 'result') {
       const resolve = waiting.get(data.id);
       waiting.delete(data.id);
+      if (data.error && options.device) {
+        // WebGPU loaded but fails while recognising: carry on with the CPU.
+        if (resolve) resolve(data);
+        worker.terminate();
+        waiting.forEach((other) => other({ text: '', error: data.error }));
+        waiting.clear();
+        workerState = 'loading';
+        emit();
+        startWorker({});
+        return;
+      }
       if (resolve) resolve(data);
     }
   };
@@ -78,7 +101,9 @@ export const loadRecogniser = () => {
 
 export const onRecogniser = (listener) => {
   workerListeners.add(listener);
-  listener({ state: workerState, progress: lastProgress, error: lastError });
+  listener({
+    state: workerState, progress: lastProgress, error: lastError, engine,
+  });
   return () => workerListeners.delete(listener);
 };
 
@@ -90,33 +115,85 @@ export const transcribe = (audio) => new Promise((resolve) => {
   worker.postMessage({ type: 'transcribe', id: pendingId, audio });
 });
 
-// The pieces of one listening session, in order.
-export const startListening = async ({ onPiece, onLevel }) => {
-  const stream = await navigator.mediaDevices.getUserMedia({
-    // Noise suppression would soften the long vowels of recitation (madd);
-    // nothing plays meanwhile, so there is no echo to cancel either.
-    audio: {
-      echoCancellation: false, noiseSuppression: false, autoGainControl: true, channelCount: 1,
-    },
-  });
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  // Recording straight at 16 kHz lets the browser resample properly; where
-  // that is not possible, the sound is averaged down below.
-  let context;
-  let source;
-  try {
-    context = new AudioCtx({ sampleRate: RATE });
-    source = context.createMediaStreamSource(stream);
-  } catch (error) {
-    if (context) context.close().catch(() => {});
-    context = new AudioCtx();
-    source = context.createMediaStreamSource(stream);
-  }
-  if (context.state === 'suspended') await context.resume();
-  const processor = context.createScriptProcessor(4096, 1, 1);
-  const ratio = context.sampleRate / RATE;
+/*
+  From the microphone's own rate (usually 48 or 44.1 kHz) down to 16 kHz,
+  with a proper low-pass filter (windowed sinc), so no hiss or false sounds
+  are added. Works on a stream: `push` takes each block as it comes and
+  calls `out` with every 16 kHz sample.
+*/
+const HALF = 16; // filter taps on each side
 
-  let carry = 0; // position in the input for the next output sample
+export const createResampler = (inRate, out) => {
+  const ratio = inRate / RATE;
+  if (ratio === 1) return (input) => input.forEach((sample) => out(sample));
+  // Cut a little below the new Nyquist frequency (8 kHz).
+  const cutoff = Math.min(1, 1 / ratio) * 0.92;
+  const width = HALF * Math.max(1, ratio);
+  let buffer = new Float32Array(0);
+  let t = 0; // position of the next output sample in `buffer`
+  const weight = (d) => {
+    if (Math.abs(d) >= width) return 0;
+    const x = cutoff * d;
+    const sinc = x === 0 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x);
+    const hann = 0.5 + 0.5 * Math.cos((Math.PI * d) / width);
+    return sinc * hann;
+  };
+  return (input) => {
+    const joined = new Float32Array(buffer.length + input.length);
+    joined.set(buffer);
+    joined.set(input, buffer.length);
+    buffer = joined;
+    while (t + width < buffer.length) {
+      const first = Math.max(0, Math.ceil(t - width));
+      const last = Math.floor(t + width);
+      let sum = 0;
+      let total = 0;
+      for (let k = first; k <= last; k += 1) {
+        const w = weight(k - t);
+        sum += buffer[k] * w;
+        total += w;
+      }
+      out(total ? sum / total : 0);
+      t += ratio;
+    }
+    const drop = Math.max(0, Math.floor(t - width));
+    buffer = buffer.slice(drop);
+    t -= drop;
+  };
+};
+
+// What the microphone is doing, for the "What it heard" view.
+export const micInfo = { rate: 0, state: '' };
+
+// The pieces of one listening session, in order. Call it straight from the
+// tap on the button: iPhones only let sound start from a tap.
+export const startListening = async ({ onPiece, onLevel }) => {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  // The phone's own rate: the most reliable, on iPhones too.
+  const context = new AudioCtx();
+  const resumed = context.resume().catch(() => {});
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      // Noise suppression would soften the long vowels of recitation (madd);
+      // nothing plays meanwhile, so there is no echo to cancel either.
+      audio: {
+        echoCancellation: false, noiseSuppression: false, autoGainControl: true, channelCount: 1,
+      },
+    });
+  } catch (error) {
+    context.close().catch(() => {});
+    throw error;
+  }
+  await resumed;
+  if (context.state !== 'running') await context.resume().catch(() => {});
+  const source = context.createMediaStreamSource(stream);
+  const processor = context.createScriptProcessor(4096, 1, 1);
+  micInfo.rate = context.sampleRate;
+  micInfo.state = context.state;
+  const onState = () => { micInfo.state = context.state; };
+  context.addEventListener('statechange', onState);
+
   let frame = [];
   let piece = []; // frames of 30 ms
   let loudness = []; // one value per frame of `piece`
@@ -176,8 +253,6 @@ export const startListening = async ({ onPiece, onLevel }) => {
     }
   };
 
-  let sum = 0;
-  let count = 0;
   const push = (sample) => {
     frame.push(sample);
     if (frame.length === FRAME) {
@@ -185,25 +260,10 @@ export const startListening = async ({ onPiece, onLevel }) => {
       frame = [];
     }
   };
+  const resample = createResampler(context.sampleRate, push);
   processor.onaudioprocess = (event) => {
-    const input = event.inputBuffer.getChannelData(0);
-    if (ratio === 1) {
-      input.forEach(push);
-      return;
-    }
-    // Down to 16 kHz: each output sample is the average of the input samples
-    // it stands for (a simple low-pass filter, so no added hiss).
-    for (let k = 0; k < input.length; k += 1) {
-      sum += input[k];
-      count += 1;
-      carry += 1;
-      if (carry >= ratio) {
-        carry -= ratio;
-        push(sum / count);
-        sum = 0;
-        count = 0;
-      }
-    }
+    // A copy: the browser reuses the block.
+    resample(Float32Array.from(event.inputBuffer.getChannelData(0)));
   };
   source.connect(processor);
   // Some browsers only run the processor while it is connected onwards.
@@ -217,6 +277,7 @@ export const startListening = async ({ onPiece, onLevel }) => {
     processor.disconnect();
     source.disconnect();
     mute.disconnect();
+    context.removeEventListener('statechange', onState);
     stream.getTracks().forEach((track) => track.stop());
     context.close().catch(() => {});
   };
