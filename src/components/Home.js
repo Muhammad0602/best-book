@@ -6,7 +6,7 @@ import {
   BiBookmark, BiChevronRight, BiMicrophone, BiNote, BiSearch, BiX,
 } from 'react-icons/bi';
 import { setSearch } from '../redux/chapters/chaptersSlice';
-import { isValidAyah, reference } from '../lib/quran';
+import { isValidAyah, matchesSurahName, reference } from '../lib/quran';
 import TimeCard from './TimeCard';
 
 // Where the list was scrolled to, so coming back from a surah returns there.
@@ -42,8 +42,7 @@ function Home() {
 
   const term = search.trim().toLowerCase();
   const visible = chapters.filter((surah) => !term
-    || surah.englishName.toLowerCase().includes(term)
-    || surah.englishNameTranslation.toLowerCase().includes(term)
+    || matchesSurahName(surah, term)
     || surah.name.includes(term)
     || surah.number === parseInt(term, 10));
   const typed = term.match(/^(\d{1,3})\s*[:.\s]\s*(\d{1,3})$/);
@@ -109,11 +108,16 @@ function Home() {
             </button>
           )}
         </form>
-        <Link to="/search" className="hero-link">Go to a page, juz or ayah · search the Quran</Link>
-        <Link to="/recite" className="hero-recite">
-          <BiMicrophone aria-hidden="true" />
-          Recite from memory
-        </Link>
+        <div className="hero-actions">
+          <Link to="/search" className="hero-recite" aria-label="Search the Quran, or go to a page, juz or ayah">
+            <BiSearch aria-hidden="true" />
+            Search
+          </Link>
+          <Link to="/recite" className="hero-recite">
+            <BiMicrophone aria-hidden="true" />
+            Recite from memory
+          </Link>
+        </div>
       </div>
       <div className="home-body">
         {term && (

@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { BiTrash, BiX } from 'react-icons/bi';
 import { BsBookmarkFill } from 'react-icons/bs';
 import { splitWords } from '../lib/geometry';
 import { HIGHLIGHT_COLORS } from './Toolbar';
 import { FIRST_TRANSLATION } from '../lib/sources';
+import { letterRange, lettersOf } from '../lib/letters';
 
 const textOf = (ayah, kind) => (kind === 'ar' ? ayah?.text : ayah?.translation);
 
@@ -38,11 +39,93 @@ const annotationShape = PropTypes.shape({
   type: PropTypes.string.isRequired,
 });
 
+// Highlighting only some letters of a one-word highlight: the word is shown
+// large, with a button for each letter (and the marks written on it). The
+// first tap picks one letter, a second tap on another letter makes a run.
+function LetterPicker({ highlight, word, onLetters }) {
+  const letters = lettersOf(word);
+  const range = letterRange(highlight, word);
+  // A run is being made: the letter tapped first waits for the second tap.
+  const [anchor, setAnchor] = useState(null);
+  if (letters.length < 2) return null;
+
+  const choose = (index) => {
+    if (anchor === null || anchor === index) {
+      setAnchor(index);
+      onLetters(highlight, [index, index]);
+    } else {
+      setAnchor(null);
+      onLetters(highlight, [Math.min(anchor, index), Math.max(anchor, index)]);
+    }
+  };
+  const isOn = (index) => range && index >= range[0] && index <= range[1];
+  const { color } = highlight.data;
+
+  return (
+    <div className="letter-picker">
+      <p className="letter-word" lang="ar" dir="rtl">
+        {range ? (
+          <>
+            {letters.slice(0, range[0]).join('')}
+            <span className={`hl hl-${color}`}>{letters.slice(range[0], range[1] + 1).join('')}</span>
+            {letters.slice(range[1] + 1).join('')}
+          </>
+        ) : <span className={`hl hl-${color}`}>{word}</span>}
+      </p>
+      <div className="letter-chips" dir="rtl" role="group" aria-label="Letters to highlight">
+        {letters.map((letter, index) => (
+          <button
+            // The letters of a word never change order.
+            // eslint-disable-next-line react/no-array-index-key
+            key={index}
+            type="button"
+            lang="ar"
+            className={`letter-chip${isOn(index) ? ` on hl-${color}` : ''}${anchor === index ? ' anchor' : ''}`}
+            aria-pressed={Boolean(isOn(index))}
+            aria-label={`Letter ${index + 1}`}
+            onClick={() => choose(index)}
+          >
+            {letter}
+          </button>
+        ))}
+      </div>
+      <div className="letter-foot">
+        <span>
+          {anchor !== null && range && range[0] === range[1]
+            ? 'Tap another letter to mark the letters in between too.'
+            : 'Tap a letter to highlight only that part of the word.'}
+        </span>
+        {range && (
+          <button
+            type="button"
+            className="letter-whole"
+            onClick={() => { setAnchor(null); onLetters(highlight, null); }}
+          >
+            Whole word
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+LetterPicker.propTypes = {
+  highlight: PropTypes.shape({
+    data: PropTypes.shape({ color: PropTypes.string }),
+  }).isRequired,
+  word: PropTypes.string.isRequired,
+  onLetters: PropTypes.func.isRequired,
+};
+
 // Shown after tapping highlighted words: one row per highlight under the
 // finger, so overlapping highlights can be removed one at a time.
 export function HighlightSheet({
-  highlights, ayah, onRemove, onColor, onClose,
+  highlights, ayah, onRemove, onColor, onLetters, onClose,
 }) {
+  // Letters can be chosen in a highlight of one Arabic word.
+  const wordOf = ({ data }) => (data.text === 'ar' && data.start === data.end && ayah
+    ? splitWords(ayah.text)[data.start] || ''
+    : '');
   return (
     <div className="sheet" role="dialog" aria-label="Highlight options">
       <div className="sheet-head">
@@ -53,12 +136,16 @@ export function HighlightSheet({
       </div>
       {highlights.map((highlight) => (
         <div className="sheet-item" key={highlight.id}>
-          <p
-            className={`sheet-text hl hl-${highlight.data.color}`}
-            dir={highlight.data.text === 'ar' ? 'rtl' : 'ltr'}
-          >
-            {describe(highlight, ayah)}
-          </p>
+          {wordOf(highlight) ? (
+            <LetterPicker highlight={highlight} word={wordOf(highlight)} onLetters={onLetters} />
+          ) : (
+            <p
+              className={`sheet-text hl hl-${highlight.data.color}`}
+              dir={highlight.data.text === 'ar' ? 'rtl' : 'ltr'}
+            >
+              {describe(highlight, ayah)}
+            </p>
+          )}
           <div className="sheet-actions">
             {HIGHLIGHT_COLORS.map((name) => (
               <button
@@ -83,9 +170,10 @@ export function HighlightSheet({
 
 HighlightSheet.propTypes = {
   highlights: PropTypes.arrayOf(annotationShape).isRequired,
-  ayah: PropTypes.shape({}),
+  ayah: PropTypes.shape({ text: PropTypes.string }),
   onRemove: PropTypes.func.isRequired,
   onColor: PropTypes.func.isRequired,
+  onLetters: PropTypes.func.isRequired,
   onClose: PropTypes.func.isRequired,
 };
 

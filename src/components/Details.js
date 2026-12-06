@@ -417,6 +417,19 @@ function Details() {
     }));
   };
 
+  // Some letters of a one-word highlight, or the whole word again (null).
+  const setLetters = (highlight, range) => {
+    const { letters, ...rest } = highlight.data;
+    dispatch(changeApplied({
+      removed: [highlight],
+      added: [{
+        ...highlight,
+        data: range ? { ...rest, letters: range } : rest,
+        updatedAt: new Date().toISOString(),
+      }],
+    }));
+  };
+
   const addMark = (ayah, type, data) => {
     const now = new Date().toISOString();
     dispatch(changeApplied({
@@ -595,20 +608,23 @@ function Details() {
     setDrag(null);
   };
 
-  // Read mode: tapping an ayah number opens its menu, tapping highlighted
-  // words opens the "remove" sheet.
+  // Read mode: tapping highlighted words opens the highlight sheet; tapping
+  // anywhere else on an ayah (or its number) opens the ayah's menu.
   const activate = (target) => {
     if (mode !== 'read' || !target.closest) return false;
     const block = target.closest('[data-ayah]');
     if (!block) return false;
-    if (target.closest('[data-menu]')) {
+    const openMenu = () => {
       setSheet(null);
       setMenuAyah(Number(block.dataset.ayah));
       return true;
-    }
-    const word = target.closest('.w.hl');
+    };
+    if (target.closest('[data-menu]')) return openMenu();
     const selection = window.getSelection ? window.getSelection() : null;
-    if (!word || (selection && !selection.isCollapsed)) return false;
+    // Selecting text (to copy it) is not a tap.
+    if (selection && !selection.isCollapsed) return false;
+    const word = target.closest('.w.hl, .w.hl-part');
+    if (!word) return openMenu();
     setSheet({
       ayah: Number(block.dataset.ayah),
       text: word.dataset.t,
@@ -839,6 +855,7 @@ function Details() {
           ayah={ayahs[sheet.ayah - 1]}
           onRemove={remove}
           onColor={recolor}
+          onLetters={setLetters}
           onClose={() => setSheet(null)}
         />
       )}

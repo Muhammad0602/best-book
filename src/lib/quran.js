@@ -43,6 +43,18 @@ export const pageStart = (page) => {
 
 export const arabicNumber = (value) => String(value).replace(/\d/g, (digit) => '٠١٢٣٤٥٦٧٨٩'[digit]);
 
+// Spellings vary ("Al-Faatiha", "al fatihah", "fatiha"): compare letters only,
+// with doubled letters made single.
+const looseName = (text) => text.toLowerCase().replace(/[^a-z]/g, '').replace(/(.)\1+/g, '$1');
+
+// Does a typed search match this surah's English name (or its older spelling)?
+export const matchesSurahName = (surah, term) => {
+  const typed = looseName(term);
+  if (!typed) return false;
+  return [surah.englishName, surah.oldName || '', surah.englishNameTranslation]
+    .some((name) => looseName(name).includes(typed));
+};
+
 export const reference = (surah, ayah) => `${SURAHS[surah - 1].englishName} ${surah}:${ayah}`;
 
 // Arabic without vowel signs and Quranic marks, with the letter variants

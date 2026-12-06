@@ -54,8 +54,15 @@
   opacity: 0.75;
 }
 
-.mode-read .w.hl {
+.mode-read .w.hl,
+.mode-read .w.hl-part {
   cursor: pointer;
+}
+
+/* In Read mode a tap anywhere on an ayah opens its menu. */
+.mode-read .ayah-block {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Highlight mode: words are tapped or swept; the page still scrolls up and down. */
@@ -364,6 +371,85 @@
   border-radius: 4px;
 }
 
+/* Choosing letters inside a highlighted word */
+.letter-word {
+  margin: 4px 0 10px;
+  border-radius: 10px;
+  background-color: var(--paper);
+  color: var(--heading);
+  font-family: 'UthmanicHafs', serif;
+  font-size: 40px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.letter-word .hl {
+  border-radius: 4px;
+  color: inherit;
+}
+
+.letter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.sheet .letter-chip {
+  min-width: 44px;
+  height: 52px;
+  padding: 0 6px;
+  font-family: 'UthmanicHafs', serif;
+  font-size: 28px;
+  line-height: 1;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 10px;
+}
+
+.sheet .letter-chip.on {
+  border-color: transparent;
+  color: rgb(18, 24, 21);
+}
+
+.sheet .letter-chip.hl-yellow {
+  background-color: rgb(255, 214, 0);
+}
+
+.sheet .letter-chip.hl-green {
+  background-color: rgb(50, 215, 110);
+}
+
+.sheet .letter-chip.hl-pink {
+  background-color: rgb(255, 110, 180);
+}
+
+.sheet .letter-chip.hl-blue {
+  background-color: rgb(70, 165, 255);
+}
+
+.sheet .letter-chip.anchor {
+  box-shadow: 0 0 0 2px white;
+}
+
+.letter-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+.sheet .letter-whole {
+  flex: none;
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 18px;
+}
+
 .sheet-actions {
   display: flex;
   align-items: center;
@@ -615,6 +701,7 @@
 /* ---------- panels: settings and ayah menu ---------- */
 
 .panel {
+  height: auto;
   max-height: 88%;
 }
 
@@ -916,14 +1003,6 @@
   padding-right: 44px;
 }
 
-.hero-link {
-  display: inline-block;
-  margin-top: 12px;
-  font-size: 14px;
-  color: white;
-  opacity: 0.9;
-}
-
 .quick-links {
   display: flex;
   flex-direction: column;
@@ -1153,6 +1232,14 @@
 }
 
 /* Reading and listening time (home page) */
+.time-card-empty {
+  padding-bottom: 8px;
+}
+
+.time-card-empty .time-head {
+  margin-bottom: 2px;
+}
+
 .time-card {
   margin-bottom: 18px;
   padding: 14px 16px 10px;
@@ -1402,14 +1489,22 @@
 
 /* ---------- recite from memory ---------- */
 
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
 .hero-recite {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   width: fit-content;
-  margin: 14px auto 0;
-  padding: 9px 18px;
+  min-height: 40px;
+  padding: 8px 16px;
   font-size: 15px;
   font-weight: 600;
   text-decoration: none;

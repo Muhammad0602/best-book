@@ -4,6 +4,7 @@ import { BiNote } from 'react-icons/bi';
 import { BsBookmarkFill } from 'react-icons/bs';
 import { splitWords } from '../lib/geometry';
 import { arabicNumber } from '../lib/quran';
+import { letterRange, lettersOf } from '../lib/letters';
 
 // For every word: the highlights that cover it (oldest first).
 const coverage = (count, highlights, text) => {
@@ -39,13 +40,34 @@ function Words({
     return top && next && top.id === next.id ? ` hl hl-${top.data.color}` : '';
   };
 
+  // A highlight on some letters of one word colours only those letters (the
+  // letters stay joined: only their background changes).
+  const renderWord = (word, index) => {
+    const top = topOf(covers[index]);
+    const range = top && !(live && index >= live.from && index <= live.to)
+      ? letterRange(top, word)
+      : null;
+    if (!range) {
+      return <span className={`w${classFor(index)}`} data-t={text} data-w={index}>{word}</span>;
+    }
+    const letters = lettersOf(word);
+    const [from, to] = range;
+    return (
+      <span className="w hl-part" data-t={text} data-w={index}>
+        {letters.slice(0, from).join('')}
+        <span className={`hl hl-${top.data.color}`}>{letters.slice(from, to + 1).join('')}</span>
+        {letters.slice(to + 1).join('')}
+      </span>
+    );
+  };
+
   return words.map((word, index) => {
     const gap = index < words.length - 1 ? gapClass(index) : '';
     return (
       // Words never change order, so the index is a stable key here.
       // eslint-disable-next-line react/no-array-index-key
       <React.Fragment key={index}>
-        <span className={`w${classFor(index)}`} data-t={text} data-w={index}>{word}</span>
+        {renderWord(word, index)}
         {gap ? <span className={`sp${gap}`}> </span> : index < words.length - 1 && ' '}
       </React.Fragment>
     );

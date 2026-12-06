@@ -88,7 +88,7 @@ function TimeCard() {
   const anything = Object.keys(days).length > 0;
 
   return (
-    <section className="time-card" aria-label="Your time">
+    <section className={`time-card${anything ? '' : ' time-card-empty'}`} aria-label="Your time">
       <div className="time-head">
         <h2>Your time</h2>
         {streak > 0 && (
@@ -101,8 +101,8 @@ function TimeCard() {
 
       {!anything ? (
         <p className="time-empty">
-          Open a surah to begin. Time spent reading and listening is counted
-          here; time when you are away from the page is not.
+          Your reading and listening time will show here (only while you are
+          on the page).
         </p>
       ) : (
         <>

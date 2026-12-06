@@ -112,7 +112,7 @@ npm test
 - **Madinah-style page** – the Arabic text uses the King Fahd Complex *Uthmanic Hafs* font and its matching text (bundled in `src/data/quran`, built with `node scripts/build-quran-text.js`), and the ayahs follow one another like on a page of the mushaf. The whole Arabic text works offline.
 - **Mushaf pages** – long surahs are split into the pages of the Madinah mushaf. Turn pages with the buttons, the arrow keys or a sideways swipe.
 - **Translations** – off by default; the *Translation* button shows the translation under each ayah. Choose between *The Clear Quran* (Dr. Mustafa Khattab), *Saheeh International* and Muhammad Asad in English, Elmir Kuliev in Russian, and Khoja Mirov (the King Fahd Complex edition) in Tajik. They are downloaded on demand (jsDelivr `fawazahmed0/quran-api`, quran.com, alquran.cloud); check each publisher's terms before distributing the app widely.
-- **Ayah menu** – tap an ayah number to play it, read its tafsir, bookmark it, write a note, copy or share it. Bookmarks and notes are listed on the home page.
+- **Ayah menu** – tap an ayah (its text or its number) to play it, read its tafsir, bookmark it, write a note, copy or share it. Bookmarks and notes are listed on the home page.
 - **Recitation** – listen ayah by ayah with a choice of ten reciters (audio from everyayah.com); the page turns and the current ayah is lit as it plays. The next ayahs are loaded ahead and a dropped connection is retried. Raad Muhammad al-Kurdi is also available, as whole-surah recordings from mp3quran.net (no ayah lighting).
 - **Downloads** – *Aa → Downloads*: download a surah or all surahs of a reciter, any translation and any tafsir, then use them without internet. Only what the reader chooses is downloaded; it is kept in its own cache (`bestbook-downloads`) and can be deleted there.
 - **Recite from memory** (test version) – the *Recite from memory* button on the home page. The reader recites from anywhere; the app finds the place by itself, follows along with the text hidden, and marks ayahs left out and words to check (heard differently), with a hint for the next word. Speech recognition runs on the device with Tarteel's Whisper model trained on Quran recitation (`tarteel-ai/whisper-tiny-ar-quran`, Apache-2.0, ONNX conversion `Sharjeelbaig/whisper-tiny-ar-quran-onnx`, pinned revision) through Transformers.js in a worker (`public/recite-worker.js`); the recording is never stored or sent. The model (about 45–65 MB) is downloaded on first use and kept. Matching: `src/lib/recite.js`. It does not judge tajweed.
@@ -121,7 +121,7 @@ npm test
 - **Settings** – the *Aa* button: night mode, text size, translation, tafsir, reciter and page-turn direction. Signed-in readers find their settings and last place on every device.
 - **Tafsir** – from the ayah menu: Arabic (Ibn Kathir, al-Tabari, al-Qurtubi, al-Baghawi, al-Sa'di, al-Wasit, al-Muyassar) and English (Al-Mukhtasar, Ibn Kathir abridged, Ma'arif al-Qur'an, Al-Jalalayn, Asbab al-Nuzul of al-Wahidi) and Russian (al-Sa'di, translated by Elmir Kuliev). Sources: the quran.com API and the spa5k/tafsir_api collection on GitHub.
 
-- **Highlights** – choose *Highlight*, then tap a word or drag across words (Arabic or translation). Tap a highlight later to change its colour or remove it; overlapping highlights are removed one at a time.
+- **Highlights** – choose *Highlight*, then tap a word or drag across words (Arabic or translation). Tap a highlight later to change its colour or remove it; overlapping highlights are removed one at a time. A highlight on one Arabic word can be narrowed to some of its letters: tap it again and choose the letters (each letter keeps its vowel marks).
 - **Drawings** – choose *Draw* to mark the text freehand (X, circle, underline, arrow). Pen, eraser, select-and-delete, undo/redo, colours and thickness. Two fingers scroll while drawing.
 - **Marks list** – every mark in the current surah, with jump-to-ayah and delete.
 - **Auto-save** – every change is saved at once; nothing to press.
@@ -132,7 +132,7 @@ npm test
 
 Marks are tied to the text, not to pixels:
 
-- a highlight is `surah + ayah + first word + last word`;
+- a highlight is `surah + ayah + first word + last word` (and, for part of one word, `letters: [first, last]`);
 - a drawing is anchored to the nearest word and its points are stored as offsets from that word, measured in word heights, so it stays beside the same word on any screen size.
 
 ### Switching on accounts (Supabase)

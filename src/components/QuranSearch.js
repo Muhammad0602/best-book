@@ -4,7 +4,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CgSearch } from 'react-icons/cg';
 import { BiChevronRight, BiX } from 'react-icons/bi';
 import {
-  JUZ_COUNT, PAGE_COUNT, SURAHS, isValidAyah, juzStart, loadAllArabic, normalizeArabic,
+  JUZ_COUNT, PAGE_COUNT, SURAHS, isValidAyah, juzStart, loadAllArabic, matchesSurahName,
+  normalizeArabic,
   pageStart, reference,
 } from '../lib/quran';
 import { loadWholeTranslation, translationOf } from '../lib/sources';
@@ -158,8 +159,7 @@ function QuranSearch() {
   const surahMatches = useMemo(() => {
     const term = query.toLowerCase();
     if (!term) return [];
-    return SURAHS.filter((surah) => surah.englishName.toLowerCase().includes(term)
-      || surah.englishNameTranslation.toLowerCase().includes(term)
+    return SURAHS.filter((surah) => matchesSurahName(surah, term)
       || normalizeArabic(surah.name).includes(normalizeArabic(query))).slice(0, 6);
   }, [query]);
 

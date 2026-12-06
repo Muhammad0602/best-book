@@ -50,49 +50,73 @@ Array [
         value=""
       />
     </form>
-    <a
-      className="hero-link"
-      href="/search"
-      onClick={[Function]}
+    <div
+      className="hero-actions"
     >
-      Go to a page, juz or ayah · search the Quran
-    </a>
-    <a
-      className="hero-recite"
-      href="/recite"
-      onClick={[Function]}
-    >
-      <svg
-        aria-hidden="true"
-        fill="currentColor"
-        height="1em"
-        stroke="currentColor"
-        strokeWidth="0"
-        style={
-          Object {
-            "color": undefined,
-          }
-        }
-        viewBox="0 0 24 24"
-        width="1em"
-        xmlns="http://www.w3.org/2000/svg"
+      <a
+        aria-label="Search the Quran, or go to a page, juz or ayah"
+        className="hero-recite"
+        href="/search"
+        onClick={[Function]}
       >
-        <path
-          d="M16 12V6c0-2.217-1.785-4.021-3.979-4.021a.933.933 0 0 0-.209.025A4.006 4.006 0 0 0 8 6v6c0 2.206 1.794 4 4 4s4-1.794 4-4zm-6 0V6c0-1.103.897-2 2-2a.89.89 0 0 0 .163-.015C13.188 4.06 14 4.935 14 6v6c0 1.103-.897 2-2 2s-2-.897-2-2z"
-        />
-        <path
-          d="M6 12H4c0 4.072 3.061 7.436 7 7.931V22h2v-2.069c3.939-.495 7-3.858 7-7.931h-2c0 3.309-2.691 6-6 6s-6-2.691-6-6z"
-        />
-      </svg>
-      Recite from memory
-    </a>
+        <svg
+          aria-hidden="true"
+          fill="currentColor"
+          height="1em"
+          stroke="currentColor"
+          strokeWidth="0"
+          style={
+            Object {
+              "color": undefined,
+            }
+          }
+          viewBox="0 0 24 24"
+          width="1em"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M10 18a7.952 7.952 0 0 0 4.897-1.688l4.396 4.396 1.414-1.414-4.396-4.396A7.952 7.952 0 0 0 18 10c0-4.411-3.589-8-8-8s-8 3.589-8 8 3.589 8 8 8zm0-14c3.309 0 6 2.691 6 6s-2.691 6-6 6-6-2.691-6-6 2.691-6 6-6z"
+          />
+        </svg>
+        Search
+      </a>
+      <a
+        className="hero-recite"
+        href="/recite"
+        onClick={[Function]}
+      >
+        <svg
+          aria-hidden="true"
+          fill="currentColor"
+          height="1em"
+          stroke="currentColor"
+          strokeWidth="0"
+          style={
+            Object {
+              "color": undefined,
+            }
+          }
+          viewBox="0 0 24 24"
+          width="1em"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M16 12V6c0-2.217-1.785-4.021-3.979-4.021a.933.933 0 0 0-.209.025A4.006 4.006 0 0 0 8 6v6c0 2.206 1.794 4 4 4s4-1.794 4-4zm-6 0V6c0-1.103.897-2 2-2a.89.89 0 0 0 .163-.015C13.188 4.06 14 4.935 14 6v6c0 1.103-.897 2-2 2s-2-.897-2-2z"
+          />
+          <path
+            d="M6 12H4c0 4.072 3.061 7.436 7 7.931V22h2v-2.069c3.939-.495 7-3.858 7-7.931h-2c0 3.309-2.691 6-6 6s-6-2.691-6-6z"
+          />
+        </svg>
+        Recite from memory
+      </a>
+    </div>
   </div>,
   <div
     className="home-body"
   >
     <section
       aria-label="Your time"
-      className="time-card"
+      className="time-card time-card-empty"
     >
       <div
         className="time-head"
@@ -104,7 +128,7 @@ Array [
       <p
         className="time-empty"
       >
-        Open a surah to begin. Time spent reading and listening is counted here; time when you are away from the page is not.
+        Your reading and listening time will show here (only while you are on the page).
       </p>
       <div
         className="time-foot"
@@ -136,7 +160,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Faatiha
+            Al-Fatihah
           </strong>
           <span>
             The Opening · 7 ayahs
@@ -164,7 +188,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Baqara
+            Al-Baqarah
           </strong>
           <span>
             The Cow · 286 ayahs
@@ -192,10 +216,10 @@ Array [
           className="surah-info"
         >
           <strong>
-            Aal-i-Imraan
+            Al Imran
           </strong>
           <span>
-            The Family of Imraan · 200 ayahs
+            The Family of Imran · 200 ayahs
           </span>
         </div>
         <span
@@ -220,7 +244,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            An-Nisaa
+            An-Nisa
           </strong>
           <span>
             The Women · 176 ayahs
@@ -248,7 +272,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Maaida
+            Al-Ma'idah
           </strong>
           <span>
             The Table · 120 ayahs
@@ -276,7 +300,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-An'aam
+            Al-An'am
           </strong>
           <span>
             The Cattle · 165 ayahs
@@ -304,7 +328,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-A'raaf
+            Al-A'raf
           </strong>
           <span>
             The Heights · 206 ayahs
@@ -332,7 +356,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Anfaal
+            Al-Anfal
           </strong>
           <span>
             The Spoils of War · 75 ayahs
@@ -360,7 +384,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            At-Tawba
+            At-Tawbah
           </strong>
           <span>
             The Repentance · 129 ayahs
@@ -391,7 +415,7 @@ Array [
             Yunus
           </strong>
           <span>
-            Jonas · 109 ayahs
+            Jonah · 109 ayahs
           </span>
         </div>
         <span
@@ -584,7 +608,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Israa
+            Al-Isra
           </strong>
           <span>
             The Night Journey · 111 ayahs
@@ -668,10 +692,10 @@ Array [
           className="surah-info"
         >
           <strong>
-            Taa-Haa
+            Taha
           </strong>
           <span>
-            Taa-Haa · 135 ayahs
+            Taha · 135 ayahs
           </span>
         </div>
         <span
@@ -696,7 +720,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Anbiyaa
+            Al-Anbiya
           </strong>
           <span>
             The Prophets · 112 ayahs
@@ -752,7 +776,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Muminoon
+            Al-Mu'minun
           </strong>
           <span>
             The Believers · 118 ayahs
@@ -780,7 +804,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            An-Noor
+            An-Nur
           </strong>
           <span>
             The Light · 64 ayahs
@@ -808,7 +832,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Furqaan
+            Al-Furqan
           </strong>
           <span>
             The Criterion · 77 ayahs
@@ -836,7 +860,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Ash-Shu'araa
+            Ash-Shu'ara
           </strong>
           <span>
             The Poets · 227 ayahs
@@ -920,7 +944,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Ankaboot
+            Al-Ankabut
           </strong>
           <span>
             The Spider · 69 ayahs
@@ -948,7 +972,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Ar-Room
+            Ar-Rum
           </strong>
           <span>
             The Romans · 60 ayahs
@@ -1004,7 +1028,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            As-Sajda
+            As-Sajdah
           </strong>
           <span>
             The Prostration · 30 ayahs
@@ -1032,7 +1056,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Ahzaab
+            Al-Ahzab
           </strong>
           <span>
             The Clans · 73 ayahs
@@ -1088,7 +1112,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Faatir
+            Fatir
           </strong>
           <span>
             The Originator · 45 ayahs
@@ -1116,10 +1140,10 @@ Array [
           className="surah-info"
         >
           <strong>
-            Yaseen
+            Ya-Sin
           </strong>
           <span>
-            Yaseen · 83 ayahs
+            Ya-Sin · 83 ayahs
           </span>
         </div>
         <span
@@ -1144,7 +1168,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            As-Saaffaat
+            As-Saffat
           </strong>
           <span>
             Those drawn up in Ranks · 182 ayahs
@@ -1172,10 +1196,10 @@ Array [
           className="surah-info"
         >
           <strong>
-            Saad
+            Sad
           </strong>
           <span>
-            The letter Saad · 88 ayahs
+            The Letter Sad · 88 ayahs
           </span>
         </div>
         <span
@@ -1340,7 +1364,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Ad-Dukhaan
+            Ad-Dukhan
           </strong>
           <span>
             The Smoke · 59 ayahs
@@ -1368,7 +1392,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Jaathiya
+            Al-Jathiyah
           </strong>
           <span>
             Crouching · 37 ayahs
@@ -1480,7 +1504,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Hujuraat
+            Al-Hujurat
           </strong>
           <span>
             The Inner Apartments · 18 ayahs
@@ -1508,10 +1532,10 @@ Array [
           className="surah-info"
         >
           <strong>
-            Qaaf
+            Qaf
           </strong>
           <span>
-            The letter Qaaf · 45 ayahs
+            The Letter Qaf · 45 ayahs
           </span>
         </div>
         <span
@@ -1536,7 +1560,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Adh-Dhaariyat
+            Adh-Dhariyat
           </strong>
           <span>
             The Winnowing Winds · 60 ayahs
@@ -1648,7 +1672,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Ar-Rahmaan
+            Ar-Rahman
           </strong>
           <span>
             The Beneficent · 78 ayahs
@@ -1676,7 +1700,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Waaqia
+            Al-Waqi'ah
           </strong>
           <span>
             The Inevitable · 96 ayahs
@@ -1732,7 +1756,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Mujaadila
+            Al-Mujadilah
           </strong>
           <span>
             The Pleading Woman · 22 ayahs
@@ -1788,7 +1812,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Mumtahana
+            Al-Mumtahanah
           </strong>
           <span>
             She that is to be examined · 13 ayahs
@@ -1844,7 +1868,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Jumu'a
+            Al-Jumu'ah
           </strong>
           <span>
             Friday · 11 ayahs
@@ -1872,7 +1896,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Munaafiqoon
+            Al-Munafiqun
           </strong>
           <span>
             The Hypocrites · 11 ayahs
@@ -1900,7 +1924,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            At-Taghaabun
+            At-Taghabun
           </strong>
           <span>
             Mutual Disillusion · 18 ayahs
@@ -1928,7 +1952,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            At-Talaaq
+            At-Talaq
           </strong>
           <span>
             Divorce · 12 ayahs
@@ -2040,7 +2064,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Haaqqa
+            Al-Haqqah
           </strong>
           <span>
             The Reality · 52 ayahs
@@ -2068,7 +2092,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Ma'aarij
+            Al-Ma'arij
           </strong>
           <span>
             The Ascending Stairways · 44 ayahs
@@ -2096,7 +2120,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Nooh
+            Nuh
           </strong>
           <span>
             Noah · 28 ayahs
@@ -2208,7 +2232,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Qiyaama
+            Al-Qiyamah
           </strong>
           <span>
             The Resurrection · 40 ayahs
@@ -2236,7 +2260,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Insaan
+            Al-Insan
           </strong>
           <span>
             Man · 31 ayahs
@@ -2264,7 +2288,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Mursalaat
+            Al-Mursalat
           </strong>
           <span>
             The Emissaries · 50 ayahs
@@ -2320,7 +2344,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            An-Naazi'aat
+            An-Nazi'at
           </strong>
           <span>
             Those who drag forth · 46 ayahs
@@ -2404,7 +2428,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Infitaar
+            Al-Infitar
           </strong>
           <span>
             The Cleaving · 19 ayahs
@@ -2460,7 +2484,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Inshiqaaq
+            Al-Inshiqaq
           </strong>
           <span>
             The Splitting Open · 25 ayahs
@@ -2488,7 +2512,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Burooj
+            Al-Buruj
           </strong>
           <span>
             The Constellations · 22 ayahs
@@ -2516,7 +2540,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            At-Taariq
+            At-Tariq
           </strong>
           <span>
             The Morning Star · 17 ayahs
@@ -2544,7 +2568,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-A'laa
+            Al-A'la
           </strong>
           <span>
             The Most High · 19 ayahs
@@ -2572,7 +2596,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Ghaashiya
+            Al-Ghashiyah
           </strong>
           <span>
             The Overwhelming · 26 ayahs
@@ -2684,7 +2708,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Lail
+            Al-Layl
           </strong>
           <span>
             The Night · 21 ayahs
@@ -2712,7 +2736,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Ad-Dhuhaa
+            Ad-Duha
           </strong>
           <span>
             The Morning Hours · 11 ayahs
@@ -2852,7 +2876,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Bayyina
+            Al-Bayyinah
           </strong>
           <span>
             The Evidence · 8 ayahs
@@ -2880,7 +2904,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Az-Zalzala
+            Az-Zalzalah
           </strong>
           <span>
             The Earthquake · 8 ayahs
@@ -2908,7 +2932,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Aadiyaat
+            Al-Adiyat
           </strong>
           <span>
             The Chargers · 11 ayahs
@@ -2936,7 +2960,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Qaari'a
+            Al-Qari'ah
           </strong>
           <span>
             The Calamity · 11 ayahs
@@ -2964,7 +2988,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            At-Takaathur
+            At-Takathur
           </strong>
           <span>
             Competition · 8 ayahs
@@ -3020,7 +3044,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Humaza
+            Al-Humazah
           </strong>
           <span>
             The Traducer · 9 ayahs
@@ -3076,7 +3100,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Quraish
+            Quraysh
           </strong>
           <span>
             Quraysh · 4 ayahs
@@ -3104,7 +3128,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Maa'un
+            Al-Ma'un
           </strong>
           <span>
             Almsgiving · 7 ayahs
@@ -3160,7 +3184,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Kaafiroon
+            Al-Kafirun
           </strong>
           <span>
             The Disbelievers · 6 ayahs
@@ -3244,7 +3268,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            Al-Ikhlaas
+            Al-Ikhlas
           </strong>
           <span>
             Sincerity · 4 ayahs
@@ -3300,7 +3324,7 @@ Array [
           className="surah-info"
         >
           <strong>
-            An-Naas
+            An-Nas
           </strong>
           <span>
             Mankind · 6 ayahs
